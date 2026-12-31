@@ -1,0 +1,22 @@
+name: Deploy with Arcane
+description: Triggers the Arcane webhook and waits until the app answers again.
+
+inputs:
+  webhook-url:
+    description: Arcane webhook. If it is empty, nothing is deployed.
+    required: false
+    default: ''
+  app-url:
+    description: Address of the app. If it is empty, the action does not wait.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Trigger the webhook and wait
+      shell: bash
+      env:
+        ARCANE_WEBHOOK_URL: ${{ inputs.webhook-url }}
+        APP_URL: ${{ inputs.app-url }}
+      run: bash "$GITHUB_ACTION_PATH/deploy.sh"

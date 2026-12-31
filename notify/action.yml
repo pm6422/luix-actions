@@ -1,0 +1,72 @@
+name: Notify with ntfy
+description: Sends the result of a workflow to ntfy. A failed notification never fails the job.
+
+inputs:
+  ntfy-url:
+    description: ntfy topic URL. If it is empty, nothing is sent.
+    required: false
+    default: ''
+  status:
+    description: success or failure
+    required: true
+  app-name:
+    description: Name of the app, for the button "Open <name>".
+    required: false
+    default: ''
+  app-url:
+    description: Address of the app, for the button and the icon.
+    required: false
+    default: ''
+  images:
+    description: Pushed images, one per line. Listed only after a success.
+    required: false
+    default: ''
+  start-time:
+    description: Start of the workflow in Unix seconds, for the duration.
+    required: false
+    default: ''
+  title:
+    description: Replaces the default title.
+    required: false
+    default: ''
+  message:
+    description: Replaces the default text.
+    required: false
+    default: ''
+  tags:
+    description: Replaces the default ntfy tags.
+    required: false
+    default: ''
+  icon-url:
+    description: Replaces the icon of the app.
+    required: false
+    default: ''
+  link-label:
+    description: Replaces the label of the button after a success.
+    required: false
+    default: ''
+  link-url:
+    description: Replaces the address of the button after a success.
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Send the notification
+      shell: bash
+      env:
+        NTFY_URL: ${{ inputs.ntfy-url }}
+        STATUS: ${{ inputs.status }}
+        APP_NAME: ${{ inputs.app-name }}
+        APP_URL: ${{ inputs.app-url }}
+        IMAGES: ${{ inputs.images }}
+        STARTED_AT: ${{ inputs.start-time }}
+        TITLE: ${{ inputs.title }}
+        MESSAGE: ${{ inputs.message }}
+        TAGS: ${{ inputs.tags }}
+        ICON_URL: ${{ inputs.icon-url }}
+        LINK_LABEL: ${{ inputs.link-label }}
+        LINK_URL: ${{ inputs.link-url }}
+        RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      run: bash "$GITHUB_ACTION_PATH/notify.sh"

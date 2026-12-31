@@ -1,0 +1,31 @@
+name: Test
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Check the scripts
+        run: shellcheck deploy/deploy.sh notify/notify.sh
+
+      - name: Run tests
+        run: python3 tests/test.py
+
+      # Without URLs nothing is sent, this only checks that GitHub can load the actions.
+      - name: Load the deploy action
+        uses: ./deploy
+
+      - name: Load the notify action
+        uses: ./notify
+        with:
+          status: success
